@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 void main() {
   runApp(const GymTrackerApp());
@@ -12,8 +13,16 @@ class GymTrackerApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
+        colorScheme: ColorScheme.fromSeed(seedColor: Color(0xff1a1e24)),
         useMaterial3: true,
+
+        textTheme: GoogleFonts.interTextTheme(
+          Theme.of(context).textTheme.copyWith(
+            bodyLarge: const TextStyle(color: Colors.white),
+            bodyMedium: const TextStyle(color: Colors.white),
+            titleLarge: const TextStyle(color: Colors.white),
+          ),
+        ),
       ),
       home: const WorkoutLogScreen(),
     );
@@ -59,25 +68,46 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Color(0xff1a1e24),
       appBar: AppBar(
-        title: const Text('My Gym Tracker', style: TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.teal.shade700,
-        foregroundColor: Colors.white,
+        title: Transform.translate(
+          offset: const Offset(4.0, 0.0),
+          child: const Text(
+            'Gym Tracker', 
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 24),
+          ),
+        ),
+        centerTitle: false,
+        backgroundColor: Color(0xff1a1e24),
+        foregroundColor: Color(0xffffffff),
+        elevation: 0,
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.only(
+          top: 4.0,
+          left: 16.0,
+          right: 16.0,
+          bottom: 16.0,
+        ),
         child: Column(
           children: [
             // 1. INPUT SECTION CARD
             Card(
+              color: Color(0xff353e4a),
               elevation: 4,
               child: Padding(
-                padding: const EdgeInsets.all(12.0),
+                padding: const EdgeInsets.all(20.0),
                 child: Column(
                   children: [
                     TextFormField(
                       controller: _exerciseController,
-                      decoration: const InputDecoration(labelText: 'Exercise (e.g., Bench Press)'),
+                      decoration: const InputDecoration(
+                        labelText: 'Exercise (e.g., Bench Press)',
+                        labelStyle: TextStyle(
+                          color: Color.fromRGBO(255, 255, 255, 0.75),
+                          fontWeight: FontWeight.bold,
+                        )
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Row(
@@ -86,7 +116,13 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                           child: TextFormField(
                             controller: _weightController,
                             keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(labelText: 'Weight (kg)'),
+                            decoration: const InputDecoration(
+                              labelText: 'Weight (kg)',
+                              labelStyle: TextStyle(
+                                color: Color.fromRGBO(255, 255, 255, 0.75),
+                                fontWeight: FontWeight.bold,
+                              )
+                            ),
                           ),
                         ),
                         const SizedBox(width: 16),
@@ -94,7 +130,13 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                           child: TextFormField(
                             controller: _repsController,
                             keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(labelText: 'Reps'),
+                            decoration: const InputDecoration(
+                              labelText: 'Reps',
+                              labelStyle: TextStyle(
+                                color: Color.fromRGBO(255, 255, 255, 0.75),
+                                fontWeight: FontWeight.bold,
+                              )
+                            ),
                           ),
                         ),
                       ],
@@ -105,8 +147,8 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                       icon: const Icon(Icons.add),
                       label: const Text('Log Set'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.teal,
-                        foregroundColor: Colors.white,
+                        backgroundColor: Color(0xff94a3b7),
+                        foregroundColor: Colors.black,
                         minimumSize: const Size(double.infinity, 45),
                       ),
                     ),
@@ -118,18 +160,22 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
             
             // 2. OUTPUT HISTORY HEADER
             const Row(
+              mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Icon(Icons.history, color: Colors.teal),
                 SizedBox(width: 8),
-                Text('Today\'s Session History', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                Text('Today\'s Session History', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
               ],
             ),
-            const Divider(),
+            const Divider(
+              thickness: 1,
+              endIndent: 5,
+              indent: 5,
+            ),
 
             // 3. LOGGED SETS SCROLLING LIST
             Expanded(
               child: _loggedSets.isEmpty
-                  ? const Center(child: Text('No sets logged yet. Get to work! 🏋️‍♂️'))
+                  ? const Center(child: Text('No sets logged yet. Get to work!'))
                   : ListView.builder(
                       itemCount: _loggedSets.length,
                       itemBuilder: (context, index) {
