@@ -41,7 +41,16 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   final List<String> _exercises = [
     'Flat Bench Press',
     'Incline Bench Press',
+    'Flat Dumbbell Press',
+    'Incline Dumbbell Press',
   ];
+
+  final Map<String, String> _exerciseImages = {
+    'Flat Bench Press': 'assets/images/flat_bench_press.png',
+    'Incline Bench Press': 'assets/images/incline_bench_press.png',
+    'Flat Dumbbell Press': 'assets/images/flat_dumbbell_press.png',
+    'Incline Dumbbell Press': 'assets/images/incline_dumbbell_press.png',
+  };
 
   String? _selectedExercise;
 
@@ -142,20 +151,22 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                         Expanded(
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(12), // Softens image corners to match cards
-                            child: Image.network(
-                              // Temporary placeholder image URL for testing. 
-                              // Later, we can dynamically swap this URL based on the selected exercise!
-                              'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=500',
-                              height: 110, // Locks the height so it matches your input fields column height
-                              fit: BoxFit.cover, // Forces the image to scale and crop perfectly to fill its box
-                              errorBuilder: (context, error, stackTrace) {
-                                // Safety net: If internet drops or URL breaks, show a clean fallback box
-                                return Container(
-                                  height: 110,
-                                  color: Colors.grey.shade800,
-                                  child: const Icon(Icons.fitness_center, color: Colors.white54, size: 40),
-                                );
-                              },
+                            child: Container(
+                              color: const Color(0xff94a3b7), 
+                              height: 154, // Keep the height locked on the container wrapper
+                              padding: const EdgeInsets.all(8.0),
+
+                              child: Image.asset(
+                                _exerciseImages[_selectedExercise] ?? 'assets/images/default_placeholder.png',
+                                fit: BoxFit.contain,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return const Icon(
+                                    Icons.fitness_center, 
+                                    color: Colors.white54, 
+                                    size: 140,
+                                  );
+                                },
+                              ),
                             ),
                           ),
                         ),
@@ -185,23 +196,23 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                                   labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
                                 ),
                               ),
+
+                              const SizedBox(height: 12),
+
+                              ElevatedButton.icon(
+                                onPressed: _addSet,
+                                icon: const Icon(Icons.add),
+                                label: const Text('Log Set'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Color(0xff94a3b7),
+                                  foregroundColor: Colors.black,
+                                  minimumSize: const Size(double.infinity, 45),
+                                ),
+                              ),
                             ],
                           ),
                         ),
                       ],
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    ElevatedButton.icon(
-                      onPressed: _addSet,
-                      icon: const Icon(Icons.add),
-                      label: const Text('Log Set'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Color(0xff94a3b7),
-                        foregroundColor: Colors.black,
-                        minimumSize: const Size(double.infinity, 45),
-                      ),
                     ),
                   ],
                 ),
