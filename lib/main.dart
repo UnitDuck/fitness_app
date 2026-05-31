@@ -38,22 +38,28 @@ class WorkoutLogScreen extends StatefulWidget {
 
 class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   // Simple state lists to hold our user input numbers temporarily
+  final List<String> _exercises = [
+    'Flat Bench Press',
+    'Incline Bench Press',
+  ];
+
+  String? _selectedExercise;
+
   final List<Map<String, dynamic>> _loggedSets = [];
   
-  final _exerciseController = TextEditingController();
   final _weightController = TextEditingController();
   final _repsController = TextEditingController();
 
   void _addSet() {
-    if (_exerciseController.text.isEmpty || 
+    if (_selectedExercise == null || 
         _weightController.text.isEmpty || 
         _repsController.text.isEmpty) {
-      return; // Quick check to ensure fields aren't completely blank
+      return;
     }
 
     setState(() {
       _loggedSets.add({
-        'exercise': _exerciseController.text,
+        'exercise': _selectedExercise,
         'weight': double.tryParse(_weightController.text) ?? 0.0,
         'reps': int.tryParse(_repsController.text) ?? 0,
         'timestamp': DateTime.now(),
@@ -93,55 +99,100 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
           children: [
             // 1. INPUT SECTION CARD
             Card(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20)
+              ),
               color: Color(0xff353e4a),
               elevation: 4,
               child: Padding(
                 padding: const EdgeInsets.all(20.0),
                 child: Column(
                   children: [
-                    TextFormField(
-                      controller: _exerciseController,
-                      decoration: const InputDecoration(
-                        labelText: 'Exercise (e.g., Bench Press)',
-                        labelStyle: TextStyle(
-                          color: Color.fromRGBO(255, 255, 255, 0.75),
-                          fontWeight: FontWeight.bold,
-                        )
+
+                    DropdownButtonFormField<String>(
+                      initialValue: _selectedExercise,
+                      hint: Text(
+                        'Select Exercise',
+                        style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontWeight: FontWeight.bold, fontSize: 18),
                       ),
+                      dropdownColor: const Color(0xff353e4a),
+                      style: const TextStyle(color: Color.fromRGBO(255, 255, 255, 1), fontSize: 18, fontWeight: FontWeight.normal,),
+                      decoration: const InputDecoration(
+                        contentPadding: EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                      ),
+                      items: _exercises.map((String exercise) {
+                        return DropdownMenuItem<String>(
+                          value: exercise,
+                          child: Text(exercise),
+                        );
+                      }).toList(),
+                      onChanged: (String? newValue) {
+                        setState(() {
+                          _selectedExercise = newValue;
+                        });
+                      },
                     ),
-                    const SizedBox(height: 8),
+
+                    const SizedBox(height: 16),
+
                     Row(
+                      crossAxisAlignment: CrossAxisAlignment.start, // Aligns elements nicely at the top edge
                       children: [
+                        // LEFT HALF: The Exercise Image
                         Expanded(
-                          child: TextFormField(
-                            controller: _weightController,
-                            keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(
-                              labelText: 'Weight (kg)',
-                              labelStyle: TextStyle(
-                                color: Color.fromRGBO(255, 255, 255, 0.75),
-                                fontWeight: FontWeight.bold,
-                              )
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(12), // Softens image corners to match cards
+                            child: Image.network(
+                              // Temporary placeholder image URL for testing. 
+                              // Later, we can dynamically swap this URL based on the selected exercise!
+                              'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=500',
+                              height: 110, // Locks the height so it matches your input fields column height
+                              fit: BoxFit.cover, // Forces the image to scale and crop perfectly to fill its box
+                              errorBuilder: (context, error, stackTrace) {
+                                // Safety net: If internet drops or URL breaks, show a clean fallback box
+                                return Container(
+                                  height: 110,
+                                  color: Colors.grey.shade800,
+                                  child: const Icon(Icons.fitness_center, color: Colors.white54, size: 40),
+                                );
+                              },
                             ),
                           ),
                         ),
-                        const SizedBox(width: 16),
+
+                        const SizedBox(width: 16), // The vertical channel gap between image and text fields
+
+                        // RIGHT HALF: Stacking Weight and Reps inputs vertically
                         Expanded(
-                          child: TextFormField(
-                            controller: _repsController,
-                            keyboardType: TextInputType.number,
-                            decoration: const InputDecoration(
-                              labelText: 'Reps',
-                              labelStyle: TextStyle(
-                                color: Color.fromRGBO(255, 255, 255, 0.75),
-                                fontWeight: FontWeight.bold,
-                              )
-                            ),
+                          child: Column(
+                            children: [
+                              TextFormField(
+                                controller: _weightController,
+                                keyboardType: TextInputType.number,
+                                style: const TextStyle(color: Colors.white),
+                                decoration: InputDecoration(
+                                  labelText: 'Weight (kg)',
+                                  labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              TextFormField(
+                                controller: _repsController,
+                                keyboardType: TextInputType.number,
+                                style: const TextStyle(color: Colors.white),
+                                decoration: InputDecoration(
+                                  labelText: 'Reps',
+                                  labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
+
                     const SizedBox(height: 12),
+
                     ElevatedButton.icon(
                       onPressed: _addSet,
                       icon: const Icon(Icons.add),
@@ -179,19 +230,33 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                   : ListView.builder(
                       itemCount: _loggedSets.length,
                       itemBuilder: (context, index) {
-                        final item = _loggedSets[index];
-                        return Card(
-                          margin: const EdgeInsets.symmetric(vertical: 4),
+                        final reversedIndex = _loggedSets.length - 1 - index;
+                        final item = _loggedSets[reversedIndex];
+                        
+                        // We use Padding instead of Card to give spacing between your items
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4.0),
                           child: ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor: Colors.teal.shade100,
-                              child: Text('${index + 1}'),
+                            tileColor: const Color(0xff353e4a),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20),
                             ),
-                            title: Text(item['exercise'], style: const TextStyle(fontWeight: FontWeight.bold)),
-                            subtitle: Text('${item['weight']} kg × ${item['reps']} reps'),
+                            leading: CircleAvatar(
+                              backgroundColor: const Color(0xff94a3b7),
+                              foregroundColor: Colors.black,
+                              child: Text('${reversedIndex + 1}'),
+                            ),
+                            title: Text(
+                              item['exercise'], 
+                              style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+                            ),
+                            subtitle: Text(
+                              '${item['weight']} kg × ${item['reps']} reps', 
+                              style: const TextStyle(color: Color.fromRGBO(154, 159, 165, 1)),
+                            ),
                             trailing: Text(
                               '${item['timestamp'].hour}:${item['timestamp'].minute.toString().padLeft(2, '0')}',
-                              style: TextStyle(color: Colors.grey.shade600),
+                              style: const TextStyle(color: Color.fromRGBO(154, 159, 165, 1)),
                             ),
                           ),
                         );
