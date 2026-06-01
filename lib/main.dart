@@ -38,18 +38,29 @@ class WorkoutLogScreen extends StatefulWidget {
 
 class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   // Simple state lists to hold our user input numbers temporarily
-  final List<String> _exercises = [
+  final List<String> _weightedExercises = [
     'Flat Bench Press',
     'Incline Bench Press',
     'Flat Dumbbell Press',
     'Incline Dumbbell Press',
   ];
 
+  final List<String> _bodyweightExercises = [
+    'Pull-ups',
+    'Push-ups',
+    'Dips',
+  ];
+
+  bool _isBodyweightMode = false;
+
   final Map<String, String> _exerciseImages = {
     'Flat Bench Press': 'assets/images/flat_bench_press.png',
     'Incline Bench Press': 'assets/images/incline_bench_press.png',
     'Flat Dumbbell Press': 'assets/images/flat_dumbbell_press.png',
     'Incline Dumbbell Press': 'assets/images/incline_dumbbell_press.png',
+    'Pull-ups': 'assets/images/pull-ups.png',
+    'Push-ups': 'assets/images/push-ups.png',
+    'Dips': 'assets/images/dips.png',
   };
 
   String? _selectedExercise;
@@ -60,11 +71,12 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   final _repsController = TextEditingController();
 
   void _addSet() {
-    if (_selectedExercise == null || 
-        _weightController.text.isEmpty || 
-        _repsController.text.isEmpty) {
-      return;
+    bool isInputInvalid = _selectedExercise == null || _repsController.text.isEmpty;
+    if (!_isBodyweightMode && _weightController.text.isEmpty) {
+      isInputInvalid = true;
     }
+
+    if (isInputInvalid) return;
 
     setState(() {
       _loggedSets.add({
@@ -88,7 +100,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
         title: Transform.translate(
           offset: const Offset(4.0, 0.0),
           child: const Text(
-            'Gym Tracker', 
+            'Workout Tracker', 
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 24),
           ),
         ),
@@ -96,6 +108,32 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
         backgroundColor: Color(0xff1a1e24),
         foregroundColor: Color(0xffffffff),
         elevation: 0,
+
+        actions: [
+          IconButton(
+            iconSize: 28,
+
+            padding: EdgeInsets.zero,
+
+            constraints: const BoxConstraints(),
+            tooltip: _isBodyweightMode ? 'Bodyweight' : 'Weighted',
+
+            hoverColor: Colors.white.withValues(alpha: 0.1),  // Soft white glow on hover
+            // Switch the icon look based on which mode is selected
+            icon: Icon(
+              _isBodyweightMode ? Icons.accessibility_new : Icons.fitness_center,
+              color: Colors.white,
+            ),
+            onPressed: () {
+              setState(() {
+                _isBodyweightMode = !_isBodyweightMode; // Flips true to false, or false to true
+                _selectedExercise = null; // Reset the selected dropdown item so it doesn't mismatch
+                _weightController.clear(); // Clear out old weight inputs automatically
+              });
+            },
+          ),
+          const SizedBox(width: 20), // Little padding from the right edge of the screen
+        ],
       ),
       body: Padding(
         padding: const EdgeInsets.only(
@@ -129,7 +167,8 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                       decoration: const InputDecoration(
                         contentPadding: EdgeInsets.symmetric(horizontal: 5, vertical: 5),
                       ),
-                      items: _exercises.map((String exercise) {
+
+                      items: (_isBodyweightMode ? _bodyweightExercises : _weightedExercises).map((String exercise) {
                         return DropdownMenuItem<String>(
                           value: exercise,
                           child: Text(exercise),
@@ -181,6 +220,9 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                                 controller: _weightController,
                                 keyboardType: TextInputType.number,
                                 style: const TextStyle(color: Colors.white),
+
+                                enabled: !_isBodyweightMode,
+
                                 decoration: InputDecoration(
                                   labelText: 'Weight (kg)',
                                   labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
@@ -262,7 +304,10 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                               style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
                             ),
                             subtitle: Text(
-                              '${item['weight']} kg × ${item['reps']} reps', 
+                              item['weight'] == 0.0
+                                ? '${item['reps']} reps'
+                                : '${item['weight']} kg × ${item['reps']} reps',
+
                               style: const TextStyle(color: Color.fromRGBO(154, 159, 165, 1)),
                             ),
                             trailing: Text(
