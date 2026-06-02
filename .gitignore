@@ -43,3 +43,25 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Flutter/Dart internal cache tool tracking directories
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+
+# Android-specific build and signing artifacts
+.gradle/
+app/local.properties
+app/bundle/
+.android/
+
+# Web-specific local testing and release builds
+build/
+web/assets/
+
+# Operating system metadata clutter
+.DS_Store
+Thumbs.db
