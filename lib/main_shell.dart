@@ -49,22 +49,22 @@ class _MainShellPageState extends State<MainShellPage> {
             NavigationDestination(
               icon: Icon(Icons.home_outlined, color: Colors.white70),
               selectedIcon: Icon(Icons.home, color: Colors.black),
-              label: 'Home',
+              label: '',
             ),
             NavigationDestination(
               icon: Icon(Icons.fitness_center_outlined, color: Colors.white70),
               selectedIcon: Icon(Icons.fitness_center, color: Colors.black),
-              label: 'Workout',
+              label: '',
             ),
             NavigationDestination(
               icon: Icon(Icons.analytics_outlined, color: Colors.white70),
               selectedIcon: Icon(Icons.analytics, color: Colors.black),
-              label: 'Statistics',
+              label: '',
             ),
             NavigationDestination(
               icon: Icon(Icons.person_outline, color: Colors.white70),
               selectedIcon: Icon(Icons.person, color: Colors.black),
-              label: 'Profile',
+              label: '',
             ),
           ],
         ),
