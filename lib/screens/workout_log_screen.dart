@@ -310,9 +310,8 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
               child: filteredHistoryList.isEmpty
                   ? const Center(child: Text('No sets logged yet. Get to work!'))
                   : ClipRect(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4.0), 
                         child: ListView.builder(
                           padding: EdgeInsets.zero,
                           itemCount: filteredHistoryList.length,
@@ -320,14 +319,36 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                             final reversedIndex = filteredHistoryList.length - 1 - index;
                             final item = filteredHistoryList[reversedIndex];
                             
+                            // 1. PRE-BAKE CALCULATIONS OUTSIDE THE RETURN WIDGET TREE
+                            final String exerciseName = item['exercise']?.toString() ?? 'Unknown';
+                            final double weight = double.tryParse(item['weight']?.toString() ?? '0') ?? 0.0;
+                            final int reps = int.tryParse(item['reps']?.toString() ?? '0') ?? 0;
+                            
+                            // Safely parse the timestamp once per item build rather than per frame update
+                            String formattedTime = '--:--';
+                            if (item['timestamp'] != null) {
+                              try {
+                                // Works whether it's already a DateTime or a raw String representation
+                                final DateTime time = item['timestamp'] is DateTime 
+                                    ? item['timestamp'] 
+                                    : DateTime.parse(item['timestamp'].toString());
+                                    
+                                formattedTime = '${time.hour}:${time.minute.toString().padLeft(2, '0')}';
+                              } catch (_) {}
+                            }
+
+                            final String subtitleText = weight == 0.0 
+                                ? '$reps reps' 
+                                : '$weight kg × $reps reps';
+
+                            // 2. THE UI CORE: Reads static clean variables instantly at lightning speed
                             return Padding(
                               padding: const EdgeInsets.symmetric(vertical: 4.0),
-                              child: Material (
+                              child: Material(
                                 color: const Color(0xff353e4a),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(20),
                                 ),
-
                                 child: ListTile(
                                   leading: CircleAvatar(
                                     backgroundColor: const Color(0xff94a3b7),
@@ -335,18 +356,15 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                                     child: Text('${reversedIndex + 1}'),
                                   ),
                                   title: Text(
-                                    item['exercise'], 
+                                    exerciseName, 
                                     style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
                                   ),
                                   subtitle: Text(
-                                    item['weight'] == 0.0
-                                      ? '${item['reps']} reps'
-                                      : '${item['weight']} kg × ${item['reps']} reps',
-
+                                    subtitleText,
                                     style: const TextStyle(color: Color.fromRGBO(154, 159, 165, 1)),
                                   ),
                                   trailing: Text(
-                                    '${item['timestamp'].hour}:${item['timestamp'].minute.toString().padLeft(2, '0')}',
+                                    formattedTime,
                                     style: const TextStyle(color: Color.fromRGBO(154, 159, 165, 1)),
                                   ),
                                 ),
