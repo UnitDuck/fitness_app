@@ -16,6 +16,48 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   String goal = 'Build muscle';
 
+  double get bmi {
+    final weight = double.tryParse(weightController.text) ?? 0;
+    final heightCm = double.tryParse(heightController.text) ?? 0;
+
+    if (weight <= 0 || heightCm <= 0) return 0;
+
+    final heightM = heightCm / 100;
+    return weight / (heightM * heightM);
+  }
+
+  String get bmiStatus {
+    if (bmi == 0) return 'Enter height and weight';
+    if (bmi < 18.5) return 'Underweight';
+    if (bmi < 25) return 'Normal';
+    if (bmi < 30) return 'Overweight';
+    return 'Obese';
+  }
+
+  Color get bmiColor {
+    if (bmi == 0) return Colors.white70;
+    if (bmi < 18.5) return Colors.blue;
+    if (bmi < 25) return Colors.green;
+    if (bmi < 30) return Colors.orange;
+    return Colors.red;
+  }
+
+  double get idealMinWeight {
+    final heightCm = double.tryParse(heightController.text) ?? 0;
+    if (heightCm <= 0) return 0;
+
+    final heightM = heightCm / 100;
+    return 18.5 * heightM * heightM;
+  }
+
+  double get idealMaxWeight {
+    final heightCm = double.tryParse(heightController.text) ?? 0;
+    if (heightCm <= 0) return 0;
+
+    final heightM = heightCm / 100;
+    return 24.9 * heightM * heightM;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -55,11 +97,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget inputField(String label, TextEditingController controller,
-      {TextInputType keyboardType = TextInputType.text}) {
+  Widget inputField(
+    String label,
+    TextEditingController controller, {
+    TextInputType keyboardType = TextInputType.text,
+  }) {
     return TextField(
       controller: controller,
       keyboardType: keyboardType,
+      onChanged: (_) => setState(() {}),
       style: const TextStyle(color: Colors.white),
       decoration: InputDecoration(
         labelText: label,
@@ -70,6 +116,168 @@ class _ProfileScreenState extends State<ProfileScreen> {
         focusedBorder: const UnderlineInputBorder(
           borderSide: BorderSide(color: Color(0xff94a3b7)),
         ),
+      ),
+    );
+  }
+
+  Widget bmiCard() {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 22),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: const Color(0xff2b333d),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Body Metrics',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                bmi == 0 ? '--' : bmi.toStringAsFixed(1),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 38,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  color: bmiColor.withOpacity(0.18),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Text(
+                  bmiStatus,
+                  style: TextStyle(
+                    color: bmiColor,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 6),
+
+          const Text(
+            'BMI',
+            style: TextStyle(
+              color: Colors.white60,
+              fontSize: 15,
+            ),
+          ),
+
+          const SizedBox(height: 22),
+
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final safeBmi = bmi == 0 ? 10.0 : bmi.clamp(10.0, 40.0);
+              final indicatorPosition =
+                  ((safeBmi - 10.0) / 30.0) * constraints.maxWidth;
+
+              return Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    height: 14,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      gradient: const LinearGradient(
+                        colors: [
+                          Colors.blue,
+                          Colors.green,
+                          Colors.orange,
+                          Colors.red,
+                        ],
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: indicatorPosition - 9,
+                    top: -4,
+                    child: Container(
+                      width: 22,
+                      height: 22,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: const Color(0xff1a1e24),
+                          width: 3,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+
+          const SizedBox(height: 10),
+
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Low', style: TextStyle(color: Colors.white54, fontSize: 12)),
+              Text('Normal',
+                  style: TextStyle(color: Colors.white54, fontSize: 12)),
+              Text('High',
+                  style: TextStyle(color: Colors.white54, fontSize: 12)),
+              Text('Obese',
+                  style: TextStyle(color: Colors.white54, fontSize: 12)),
+            ],
+          ),
+
+          const SizedBox(height: 22),
+
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0xff353e4a),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Ideal Weight Range',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  idealMinWeight == 0
+                      ? '-- kg'
+                      : '${idealMinWeight.toStringAsFixed(0)} - ${idealMaxWeight.toStringAsFixed(0)} kg',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -105,16 +313,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     backgroundColor: Color(0xff94a3b7),
                     child: Icon(Icons.person, size: 55, color: Colors.black),
                   ),
+
                   const SizedBox(height: 16),
 
                   inputField('Name', nameController),
-                  inputField('Age', ageController,
-                      keyboardType: TextInputType.number),
-                  inputField('Height (cm)', heightController,
-                      keyboardType: TextInputType.number),
-                  inputField('Weight (kg)', weightController,
-                      keyboardType:
-                          const TextInputType.numberWithOptions(decimal: true)),
+                  inputField(
+                    'Age',
+                    ageController,
+                    keyboardType: TextInputType.number,
+                  ),
+                  inputField(
+                    'Height (cm)',
+                    heightController,
+                    keyboardType: TextInputType.number,
+                  ),
+                  inputField(
+                    'Weight (kg)',
+                    weightController,
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
+                  ),
+
+                  bmiCard(),
 
                   const SizedBox(height: 18),
 
