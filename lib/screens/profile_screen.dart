@@ -1,17 +1,10 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-<<<<<<< Updated upstream
-=======
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/services.dart';
->>>>>>> Stashed changes
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
   @override
-<<<<<<< Updated upstream
-  Widget build(BuildContext context) => const Center(child: Text('User Profile', style: TextStyle(fontSize: 24)));
-=======
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
@@ -153,167 +146,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget bmiCard() {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(top: 22),
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: const Color(0xff2b333d),
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Body Metrics',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-
-          const SizedBox(height: 16),
-
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                bmi == 0 ? '--' : bmi.toStringAsFixed(1),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 38,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                decoration: BoxDecoration(
-                  color: bmiColor.withAlpha((0.18 * 255).round()), // Modern updated color method format pass
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Text(
-                  bmiStatus,
-                  style: TextStyle(
-                    color: bmiColor,
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 6),
-
-          const Text(
-            'BMI',
-            style: TextStyle(
-              color: Colors.white60,
-              fontSize: 15,
-            ),
-          ),
-
-          const SizedBox(height: 22),
-
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final safeBmi = bmi == 0 ? 10.0 : bmi.clamp(10.0, 40.0);
-              final indicatorPosition =
-                  ((safeBmi - 10.0) / 30.0) * constraints.maxWidth;
-
-              return Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Container(
-                    height: 14,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20),
-                      gradient: const LinearGradient(
-                        colors: [
-                          Colors.blue,
-                          Colors.green,
-                          Colors.orange,
-                          Colors.red,
-                        ],
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    left: indicatorPosition - 9,
-                    top: -4,
-                    child: Container(
-                      width: 22,
-                      height: 22,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: const Color(0xff1a1e24),
-                          width: 3,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-
-          const SizedBox(height: 10),
-
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text('Low', style: TextStyle(color: Colors.white54, fontSize: 12)),
-              Text('Normal',
-                  style: TextStyle(color: Colors.white54, fontSize: 12)),
-              Text('High',
-                  style: TextStyle(color: Colors.white54, fontSize: 12)),
-              Text('Obese',
-                  style: TextStyle(color: Colors.white54, fontSize: 12)),
-            ],
-          ),
-
-          const SizedBox(height: 22),
-
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: const Color(0xff353e4a),
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Ideal Weight Range',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 14,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  idealMinWeight == 0
-                      ? '-- kg'
-                      : '${idealMinWeight.toStringAsFixed(0)} - ${idealMaxWeight.toStringAsFixed(0)} kg',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -366,8 +198,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                   ),
-
-                  bmiCard(),
 
                   const SizedBox(height: 18),
 
@@ -432,5 +262,4 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
   }
->>>>>>> Stashed changes
 }

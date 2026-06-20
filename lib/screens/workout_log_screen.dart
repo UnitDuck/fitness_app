@@ -127,13 +127,13 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
       backgroundColor: Color(0xff1a1e24),
       appBar: AppBar(
         title: Transform.translate(
-          offset: const Offset(4.0, 0.0),
+          offset: const Offset(0.0, 0.0),
           child: const Text(
             'Workout Tracker', 
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 24),
           ),
         ),
-        centerTitle: false,
+        centerTitle: true,
         backgroundColor: Color(0xff1a1e24),
         foregroundColor: Color(0xffffffff),
         elevation: 0,

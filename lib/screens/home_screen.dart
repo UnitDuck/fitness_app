@@ -124,13 +124,13 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: const Color(0xff1a1e24),
       appBar: AppBar(
         title: Transform.translate(
-          offset: const Offset(4.0, 0.0),
+          offset: const Offset(0.0, 0.0),
           child: const Text(
             'Dashboard', 
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 26),
           ),
         ),
-        centerTitle: false,
+        centerTitle: true,
         backgroundColor: const Color(0xff1a1e24),
         foregroundColor: const Color(0xffffffff),
         elevation: 0,
