@@ -10,7 +10,6 @@ class WorkoutLogScreen extends StatefulWidget {
 }
 
 class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
-  // Simple state lists to hold our user input numbers temporarily
   final List<String> _weightedExercises = [
     'Flat Bench Press',
     'Incline Bench Press',
@@ -37,7 +36,6 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   };
 
   String? _selectedExercise;
-
   List<Map<String, dynamic>> _allSavedSets = [];
   
   final _weightController = TextEditingController();
@@ -61,7 +59,6 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
             'exercise': item['exercise'],
             'weight': item['weight'],
             'reps': item['reps'],
-            // Convert the saved String timestamp back into a real, live DateTime object
             'timestamp': DateTime.parse(item['timestamp']),
           };
         }).toList();
@@ -69,11 +66,8 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     }
   }
 
-  // SAVE: Converts our live map array into a flat JSON string and writes to disk
   Future<void> _saveSetsToDevice() async {
     final prefs = await SharedPreferences.getInstance();
-    
-    // We must map our DateTime objects into ISO-8601 strings so JSON encoder can read it safely
     final List<Map<String, dynamic>> jsonReadyList = _allSavedSets.map((item) {
       return {
         'exercise': item['exercise'],
@@ -103,7 +97,6 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
         'timestamp': DateTime.now(),
       });
       
-      // Clear input fields for the next set, but keep exercise name filled
       _weightController.clear();
       _repsController.clear();
     });
@@ -124,79 +117,42 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     final filteredHistoryList = _todaysFilteredSets;
 
     return Scaffold(
-      backgroundColor: Color(0xff1a1e24),
+      backgroundColor: const Color(0xff1a1e24),
       appBar: AppBar(
-        title: Transform.translate(
-          offset: const Offset(0.0, 0.0),
-          child: const Text(
-            'Workout Tracker', 
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 24),
-          ),
+        title: const Text(
+          'Workout Tracker', 
+          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 24),
         ),
         centerTitle: true,
-        backgroundColor: Color(0xff1a1e24),
-        foregroundColor: Color(0xffffffff),
+        backgroundColor: const Color(0xff1a1e24),
+        foregroundColor: const Color(0xffffffff),
         elevation: 0,
-
-        actions: [
-          IconButton(
-            iconSize: 28,
-
-            padding: EdgeInsets.zero,
-
-            constraints: const BoxConstraints(),
-            tooltip: _isBodyweightMode ? 'Bodyweight' : 'Weighted',
-
-            hoverColor: Colors.white.withValues(alpha: 0.1),  // Soft white glow on hover
-            // Switch the icon look based on which mode is selected
-            icon: Icon(
-              _isBodyweightMode ? Icons.accessibility_new : Icons.fitness_center,
-              color: Colors.white,
-            ),
-            onPressed: () {
-              setState(() {
-                _isBodyweightMode = !_isBodyweightMode; // Flips true to false, or false to true
-                _selectedExercise = null; // Reset the selected dropdown item so it doesn't mismatch
-                _weightController.clear(); // Clear out old weight inputs automatically
-              });
-            },
-          ),
-          const SizedBox(width: 20), // Little padding from the right edge of the screen
-        ],
+        // REMOVED actions array entirely to clean up the navigation layout header!
       ),
       body: Padding(
-        padding: const EdgeInsets.only(
-          top: 12.0,
-          left: 12.0,
-          right: 12.0,
-          bottom: 16.0,
-        ),
+        padding: const EdgeInsets.only(top: 12.0, left: 12.0, right: 12.0, bottom: 16.0),
         child: Column(
           children: [
             // 1. INPUT SECTION CARD
             Card(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20)
-              ),
-              color: Color(0xff353e4a),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              color: const Color(0xff353e4a),
               elevation: 4,
               child: Padding(
                 padding: const EdgeInsets.all(20.0),
                 child: Column(
                   children: [
-
                     DropdownButtonFormField<String>(
                       initialValue: _selectedExercise,
                       hint: Text(
                         'Select Exercise',
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontWeight: FontWeight.bold, fontSize: 18),
+                        style: TextStyle(color: Colors.white.withAlpha(128), fontWeight: FontWeight.bold, fontSize: 18),
                       ),
                       dropdownColor: const Color(0xff353e4a),
-                      style: const TextStyle(color: Color.fromRGBO(255, 255, 255, 1), fontSize: 18, fontWeight: FontWeight.normal,),
+                      style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.normal),
                       decoration: const InputDecoration(
                         contentPadding: EdgeInsets.symmetric(horizontal: 5, vertical: 5),
                       ),
-
                       items: (_isBodyweightMode ? _bodyweightExercises : _weightedExercises).map((String exercise) {
                         return DropdownMenuItem<String>(
                           value: exercise,
@@ -213,17 +169,16 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                     const SizedBox(height: 16),
 
                     Row(
-                      crossAxisAlignment: CrossAxisAlignment.start, // Aligns elements nicely at the top edge
+                      crossAxisAlignment: CrossAxisAlignment.start, 
                       children: [
                         // LEFT HALF: The Exercise Image
                         Expanded(
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(12), // Softens image corners to match cards
+                            borderRadius: BorderRadius.circular(12),
                             child: Container(
                               color: const Color(0xff94a3b7), 
-                              height: 154, // Keep the height locked on the container wrapper
+                              height: 154, 
                               padding: const EdgeInsets.all(8.0),
-
                               child: Image.asset(
                                 _exerciseImages[_selectedExercise] ?? 'assets/images/default_placeholder.png',
                                 fit: BoxFit.contain,
@@ -231,7 +186,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                                   return const Icon(
                                     Icons.fitness_center, 
                                     color: Colors.white54, 
-                                    size: 140,
+                                    size: 110,
                                   );
                                 },
                               ),
@@ -239,9 +194,9 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                           ),
                         ),
 
-                        const SizedBox(width: 16), // The vertical channel gap between image and text fields
+                        const SizedBox(width: 16),
 
-                        // RIGHT HALF: Stacking Weight and Reps inputs vertically
+                        // RIGHT HALF: Stacking Inputs & Action Row Components
                         Expanded(
                           child: Column(
                             children: [
@@ -249,12 +204,10 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                                 controller: _weightController,
                                 keyboardType: TextInputType.number,
                                 style: const TextStyle(color: Colors.white),
-
-                                enabled: !_isBodyweightMode,
-
+                                enabled: !_isBodyweightMode, // Reverted to freeze input without changing label text
                                 decoration: InputDecoration(
                                   labelText: 'Weight (kg)',
-                                  labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+                                  labelStyle: TextStyle(color: Colors.white.withAlpha(128)),
                                 ),
                               ),
                               const SizedBox(height: 8),
@@ -264,21 +217,69 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                                 style: const TextStyle(color: Colors.white),
                                 decoration: InputDecoration(
                                   labelText: 'Reps',
-                                  labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+                                  labelStyle: TextStyle(color: Colors.white.withAlpha(128)),
                                 ),
                               ),
 
-                              const SizedBox(height: 12),
+                              const SizedBox(height: 14),
 
-                              ElevatedButton.icon(
-                                onPressed: _addSet,
-                                icon: const Icon(Icons.add),
-                                label: const Text('Log Set'),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Color(0xff94a3b7),
-                                  foregroundColor: Colors.black,
-                                  minimumSize: const Size(double.infinity, 45),
-                                ),
+                              // FIXED: Compact, overflow-proof action row
+                              Row(
+                                children: [
+                                  // 1. LEFT SIDE: Fixed-width Switch (No Expanded, no container overhead)
+                                  SizedBox(
+                                    width: 48, // Gives the switch exactly what it needs to sit comfortably
+                                    height: 42,
+                                    child: Switch(
+                                      value: _isBodyweightMode,
+                                      activeThumbColor: const Color(0xff94a3b7),
+                                      activeTrackColor: const Color(0xff94a3b7).withAlpha(100),
+                                      inactiveThumbColor: Colors.white38,
+                                      inactiveTrackColor: Colors.white12,
+                                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                      onChanged: (bool value) {
+                                        setState(() {
+                                          _isBodyweightMode = value;
+                                          _selectedExercise = null; 
+                                          _weightController.clear();
+                                        });
+                                      },
+                                    ),
+                                  ),
+                                  
+                                  // A tightened safety gap to maximize button space
+                                  const SizedBox(width: 16),
+
+                                  // 2. RIGHT SIDE: Expanded Button taking up all remaining width
+                                  Expanded(
+                                    child: ElevatedButton(
+                                      onPressed: _addSet,
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: const Color(0xff94a3b7),
+                                        foregroundColor: Colors.black,
+                                        minimumSize: const Size(0, 42), 
+                                        elevation: 0,
+                                        // CRUCIAL: Reduces default internal padding so content doesn't push outward
+                                        padding: const EdgeInsets.symmetric(horizontal: 4), 
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                      ),
+                                      // Simplified content to prevent text clipping
+                                      child: const Row(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Icon(Icons.add, size: 16),
+                                          SizedBox(width: 2),
+                                          Text(
+                                            'Set', 
+                                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
@@ -299,11 +300,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                 Text('Today\'s Session History', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
               ],
             ),
-            const Divider(
-              thickness: 1,
-              endIndent: 5,
-              indent: 5,
-            ),
+            const Divider(thickness: 1, endIndent: 5, indent: 5),
 
             // 3. LOGGED SETS SCROLLING LIST
             Expanded(
@@ -319,16 +316,13 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                             final reversedIndex = filteredHistoryList.length - 1 - index;
                             final item = filteredHistoryList[reversedIndex];
                             
-                            // 1. PRE-BAKE CALCULATIONS OUTSIDE THE RETURN WIDGET TREE
                             final String exerciseName = item['exercise']?.toString() ?? 'Unknown';
                             final double weight = double.tryParse(item['weight']?.toString() ?? '0') ?? 0.0;
                             final int reps = int.tryParse(item['reps']?.toString() ?? '0') ?? 0;
                             
-                            // Safely parse the timestamp once per item build rather than per frame update
                             String formattedTime = '--:--';
                             if (item['timestamp'] != null) {
                               try {
-                                // Works whether it's already a DateTime or a raw String representation
                                 final DateTime time = item['timestamp'] is DateTime 
                                     ? item['timestamp'] 
                                     : DateTime.parse(item['timestamp'].toString());
@@ -341,14 +335,11 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                                 ? '$reps reps' 
                                 : '$weight kg × $reps reps';
 
-                            // 2. THE UI CORE: Reads static clean variables instantly at lightning speed
                             return Padding(
                               padding: const EdgeInsets.symmetric(vertical: 4.0),
                               child: Material(
                                 color: const Color(0xff353e4a),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                ),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                                 child: ListTile(
                                   leading: CircleAvatar(
                                     backgroundColor: const Color(0xff94a3b7),
@@ -381,4 +372,3 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     );
   }
 }
-/////////////////////////////////////////////
