@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart'; // REQUIRED for CupertinoPicker wheel selectors
 import 'package:shared_preferences/shared_preferences.dart';
@@ -17,7 +16,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String _savedName = '';
   int _selectedAge = 25;       // Default starting fallback values
   int _selectedHeight = 175;   // Default starting fallback values
-  double _selectedWeight = 70.0; // Default starting fallback values
+  int _selectedWeight = 70; // Default starting fallback values
 
   String goal = 'Build muscle';
 
@@ -71,8 +70,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       
       // Load raw native formats directly from disk storage
       _selectedAge = prefs.getInt('user_age') ?? 25;
-      _selectedHeight = (prefs.getDouble('user_height') ?? 175.0).toInt();
-      _selectedWeight = prefs.getDouble('user_bodyweight') ?? 70.0;
+      _selectedHeight = prefs.getInt('user_height') ?? 175;
+      _selectedWeight = prefs.getInt('user_bodyweight') ?? 70;
       
       goal = prefs.getString('user_goal') ?? 'Build muscle';
     });
@@ -109,13 +108,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _saveHeight(int heightCm) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble('user_height', heightCm.toDouble());
+    await prefs.setInt('user_height', heightCm);
     setState(() { _selectedHeight = heightCm; });
   }
 
-  Future<void> _saveWeight(double weightKg) async {
+  Future<void> _saveWeight(int weightKg) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble('user_bodyweight', weightKg);
+    await prefs.setInt('user_bodyweight', weightKg);
     setState(() { _selectedWeight = weightKg; });
   }
 
@@ -292,15 +291,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const Divider(color: Colors.white12, height: 1),
 
                   // 4. WEIGHT METRIC PICKER ROW
-                  metricTile('${_selectedWeight.toStringAsFixed(1)} kg', () {
+                  metricTile('$_selectedWeight kg', () { // FIXED: Removed float conversion string method
                     _showWheelPicker(
                       title: 'Select Weight',
-                      initialIndex: ((_selectedWeight - 30) * 2).round(),
-                      children: List.generate(341, (i) {
-                        double w = 30.0 + (i * 0.5);
-                        return Center(child: Text('${w.toStringAsFixed(1)} kg', style: const TextStyle(color: Colors.white, fontSize: 20)));
+                      initialIndex: (_selectedWeight - 30).clamp(0, 170), // FIXED: Pure integer indexing match
+                      children: List.generate(221, (i) { // 30 to 250kg range
+                        int w = 30 + i;
+                        return Center(
+                          child: Text(
+                            '$w kg', // FIXED: Simplified to clean integer print
+                            style: const TextStyle(color: Colors.white, fontSize: 20),
+                          ),
+                        );
                       }),
-                      onSelectedItemChanged: (index) => _saveWeight(30.0 + (index * 0.5)),
+                      onSelectedItemChanged: (index) => _saveWeight(30 + index),
                       onDismiss: () => _showSaveFeedback('Weight'),
                     );
                   }),

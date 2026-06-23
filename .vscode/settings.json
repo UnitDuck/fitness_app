@@ -1,5 +1,7 @@
 {
     "cSpell.words": [
         "prefs"
-    ]
+    ],
+    "java.compile.nullAnalysis.mode": "automatic",
+    "cmake.sourceDirectory": "C:/Users/User/fitness_app/windows"
 }
