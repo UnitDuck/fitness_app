@@ -218,6 +218,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       backgroundColor: const Color(0xff1a1e24),
       appBar: AppBar(
         title: const Text('Profile', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 26)),
+        centerTitle: true,
         backgroundColor: const Color(0xff1a1e24),
         foregroundColor: Colors.white,
         elevation: 0,
