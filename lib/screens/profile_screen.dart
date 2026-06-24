@@ -1,3 +1,4 @@
+import 'package:fitness_app/utils/stats_engine.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart'; // REQUIRED for CupertinoPicker wheel selectors
 import 'package:shared_preferences/shared_preferences.dart';
@@ -115,6 +116,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _saveWeight(int weightKg) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('user_bodyweight', weightKg);
+
+    await StatsEngine.logBodyweightHistory(weightKg);
+
     setState(() { _selectedWeight = weightKg; });
   }
 

@@ -1,7 +1,147 @@
 import 'package:flutter/material.dart';
+import '../utils/stats_engine.dart';
+import '../widgets/bodyweight_chart.dart';
 
-class StatisticsScreen extends StatelessWidget {
-  const StatisticsScreen({super.key});
+class StatsScreen extends StatefulWidget {
+  const StatsScreen({super.key});
+
   @override
-  Widget build(BuildContext context) => const Center(child: Text('History & Statistics', style: TextStyle(fontSize: 24)));
+  State<StatsScreen> createState() => _StatsScreenState();
+}
+
+class _StatsScreenState extends State<StatsScreen> {
+  int _selectedWindow = 30; // Tracked active time window configuration: 30, 90, 180, or 0 (All)
+  Map<DateTime, double> _weightTimeline = {};
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _refreshAnalyticsTimeline();
+  }
+
+  Future<void> _refreshAnalyticsTimeline() async {
+    setState(() => _isLoading = true);
+    final timelineData = await StatsEngine.getBodyweightTimeline(_selectedWindow);
+    setState(() {
+      _weightTimeline = timelineData;
+      _isLoading = false;
+    });
+  }
+
+  Widget _buildTimeframeButton(String label, int daysWindow) {
+    final bool isActive = _selectedWindow == daysWindow;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () {
+          if (_selectedWindow != daysWindow) {
+            setState(() => _selectedWindow = daysWindow);
+            _refreshAnalyticsTimeline();
+          }
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: isActive ? const Color(0xff94a3b7) : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Center(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: isActive ? Colors.black : Colors.white60,
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xff1a1e24),
+      appBar: AppBar(
+        title: const Text('Analytics', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 24)),
+        centerTitle: true,
+        backgroundColor: const Color(0xff1a1e24),
+        foregroundColor: Colors.white,
+        elevation: 0,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // TOP CARD CONTAINER GAUGE BLOCK
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16.0),
+              decoration: BoxDecoration(
+                color: const Color(0xff353e4a),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Bodyweight',
+                    style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 16),
+                  
+                  // Dynamic Chart Display Window Frame
+                  _isLoading
+                      ? const SizedBox(
+                          height: 180,
+                          child: Center(child: CircularProgressIndicator(color: Color(0xff94a3b7))),
+                        )
+                      : BodyweightChart(timelineData: _weightTimeline, activeDaysWindow: _selectedWindow),
+                  
+                  const SizedBox(height: 12),
+                  const Divider(color: Colors.white12, height: 1),
+                  const SizedBox(height: 12),
+
+                  // THE INTERACTIVE TIMEFRAME SELECTOR TRACK DOCK DECK ROW
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xff1a1e24),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      children: [
+                        _buildTimeframeButton('1M', 30),
+                        _buildTimeframeButton('3M', 90),
+                        _buildTimeframeButton('6M', 180),
+                        _buildTimeframeButton('ALL', 0),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            
+            const SizedBox(height: 24),
+            
+            // Placeholder Title indicating where the upcoming custom individual lift rows go next
+            const Text(
+              'Exercise Performance Deltas',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+            ),
+            const SizedBox(height: 8),
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.only(top: 40.0),
+                child: Text('Exercise Delta Cards coming in Step 3...', style: TextStyle(color: Colors.white24)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

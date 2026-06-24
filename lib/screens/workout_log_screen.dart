@@ -234,7 +234,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                 child: Column(
                   children: [
                     DropdownButtonFormField<String>(
-                      value: _selectedExercise,
+                      initialValue: _selectedExercise,
                       hint: Text(
                         'Select Exercise',
                         style: TextStyle(color: Colors.white.withAlpha(128), fontWeight: FontWeight.bold, fontSize: 18),

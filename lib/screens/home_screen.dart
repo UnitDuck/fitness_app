@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:fitness_app/utils/stats_engine.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart'; // REQUIRED for CupertinoPicker wheel selectors
 import 'package:shared_preferences/shared_preferences.dart';
@@ -66,6 +67,9 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _saveBodyweight(int newWeight) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('user_bodyweight', newWeight);
+
+    await StatsEngine.logBodyweightHistory(newWeight);
+
     setState(() {
       _currentBodyweight = newWeight;
     });
@@ -163,14 +167,6 @@ class _HomeScreenState extends State<HomeScreen> {
     if (bmi < 25.0) return const Color(0xff5cb85c); 
     if (bmi < 30.0) return const Color(0xfff0ad4e); 
     return const Color(0xffd9534f); 
-  }
-
-  String _getBMILabel(double bmi) {
-    if (bmi <= 0) return 'No Data';
-    if (bmi < 18.5) return 'Low';
-    if (bmi < 25.0) return 'Normal';
-    if (bmi < 30.0) return 'High';
-    return 'Obese';
   }
 
   double _getSliderAlignmentX(double bmi) {
