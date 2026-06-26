@@ -151,7 +151,7 @@ class BodyweightChart extends StatelessWidget {
                   show: !isSinglePoint,
                   gradient: LinearGradient(
                     colors: [
-                      Colors.white.withOpacity(0.2),
+                      Colors.white.withValues(alpha: 0.2),
                       Colors.transparent,
                     ],
                     begin: Alignment.topCenter,

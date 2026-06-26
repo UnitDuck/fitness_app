@@ -193,15 +193,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 14.0, horizontal: 4.0),
         child: Row(
-          // Aligns all contents cleanly to the left edge of the card
-          mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            Text(
-              displayValue, 
-              style: const TextStyle(
-                color: Colors.white, 
-                fontSize: 18, // Slightly larger to act as the primary row title
-                fontWeight: FontWeight.bold
+            Expanded(
+              child: Text(
+                displayValue, 
+                style: const TextStyle(
+                  color: Colors.white, 
+                  fontSize: 18,
+                  fontWeight: FontWeight.normal
+                ),
               ),
             ),
             const SizedBox(width: 8),
@@ -272,7 +272,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(height: 10),
 
                   // 2. AGE METRIC PICKER ROW
-                  metricTile('$_selectedAge y.o. ', () {
+                  metricTile('$_selectedAge y.o.', () {
                     _showWheelPicker(
                       title: 'Select Age',
                       initialIndex: _selectedAge - 1,
@@ -296,7 +296,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const Divider(color: Colors.white12, height: 1),
 
                   // 4. WEIGHT METRIC PICKER ROW
-                  metricTile('$_selectedWeight kg', () { // FIXED: Removed float conversion string method
+                  metricTile('$_selectedWeight kg  ', () { // FIXED: Removed float conversion string method
                     _showWheelPicker(
                       title: 'Select Weight',
                       initialIndex: (_selectedWeight - 30).clamp(0, 170), // FIXED: Pure integer indexing match

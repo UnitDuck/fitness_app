@@ -192,7 +192,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
               Text(label, style: const TextStyle(color: Colors.white70, fontSize: 14)),
               Row(
                 children: [
-                  Text(value, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                  Text(value, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.normal)),
                   const SizedBox(width: 4),
                   if (enabled) const Icon(Icons.arrow_drop_down, color: Colors.white30, size: 20),
                 ],
@@ -233,28 +233,34 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                 padding: const EdgeInsets.all(20.0),
                 child: Column(
                   children: [
-                    DropdownButtonFormField<String>(
-                      initialValue: _selectedExercise,
-                      hint: Text(
-                        'Select Exercise',
-                        style: TextStyle(color: Colors.white.withAlpha(128), fontWeight: FontWeight.bold, fontSize: 18),
+                    SizedBox(
+                      height: 55, // 1. Force a consistent height to prevent vertical shifting
+                      child: DropdownButtonFormField<String>(
+                        initialValue: _selectedExercise, // Ensure 'value' is used instead of 'initialValue'
+                        isExpanded: true, // 2. Forces the dropdown to take up the full width, preventing width jitter
+                        hint: Text(
+                          'Select Exercise',
+                          style: TextStyle(color: Colors.white.withAlpha(128), fontWeight: FontWeight.normal, fontSize: 18),
+                        ),
+                        dropdownColor: const Color(0xff353e4a),
+                        style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.normal),
+                        decoration: const InputDecoration(
+                          contentPadding: EdgeInsets.symmetric(horizontal: 5, vertical: 0), // Adjust padding
+                          enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.white38)),
+                          focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xff94a3b7))),
+                        ),
+                        items: (_isBodyweightMode ? _bodyweightExercises : _weightedExercises).map((String exercise) {
+                          return DropdownMenuItem<String>(
+                            value: exercise,
+                            child: Text(exercise, overflow: TextOverflow.ellipsis), // 3. Prevents long text from shifting UI
+                          );
+                        }).toList(),
+                        onChanged: (String? newValue) {
+                          setState(() {
+                            _selectedExercise = newValue;
+                          });
+                        },
                       ),
-                      dropdownColor: const Color(0xff353e4a),
-                      style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.normal),
-                      decoration: const InputDecoration(
-                        contentPadding: EdgeInsets.symmetric(horizontal: 5, vertical: 5),
-                      ),
-                      items: (_isBodyweightMode ? _bodyweightExercises : _weightedExercises).map((String exercise) {
-                        return DropdownMenuItem<String>(
-                          value: exercise,
-                          child: Text(exercise),
-                        );
-                      }).toList(),
-                      onChanged: (String? newValue) {
-                        setState(() {
-                          _selectedExercise = newValue;
-                        });
-                      },
                     ),
 
                     const SizedBox(height: 16),
