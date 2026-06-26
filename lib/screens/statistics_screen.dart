@@ -89,7 +89,7 @@ class _StatsScreenState extends State<StatsScreen> {
                 children: [
                   const Text(
                     'Bodyweight',
-                    style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.normal),
                   ),
                   const SizedBox(height: 16),
                   
@@ -129,9 +129,10 @@ class _StatsScreenState extends State<StatsScreen> {
             
             // Placeholder Title indicating where the upcoming custom individual lift rows go next
             const Text(
-              'Exercise Performance Deltas',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+              'Exercise Performance',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.normal, color: Colors.white),
             ),
+            const Divider(thickness: 1, endIndent: 0, indent: 0),
             const SizedBox(height: 8),
             const Center(
               child: Padding(

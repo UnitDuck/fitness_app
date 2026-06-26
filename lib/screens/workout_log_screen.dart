@@ -1,6 +1,6 @@
 import 'dart:convert'; 
 import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart'; // REQUIRED for CupertinoPicker wheel selectors
+import 'package:flutter/cupertino.dart'; 
 import 'package:shared_preferences/shared_preferences.dart';
 
 class WorkoutLogScreen extends StatefulWidget {
@@ -39,13 +39,14 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   String? _selectedExercise;
   List<Map<String, dynamic>> _allSavedSets = [];
   
-  // FIXED: Converted text fields into direct tracking states with clean defaults
-  int _selectedWeight = 60; // Default weight to start picker tracking
-  int _selectedReps = 10;   // Default reps to start picker tracking
+  int _selectedWeight = 60; 
+  int _selectedReps = 10;   
 
   @override
   void initState() {
     super.initState();
+    // Default select the first item on startup
+    _selectedExercise = _weightedExercises.first;
     _loadSetsFromDevice();
   }
 
@@ -84,13 +85,12 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   }
 
   void _addSet() {
-    // If no exercise is selected, abort
     if (_selectedExercise == null) return;
 
     setState(() {
       _allSavedSets.add({
         'exercise': _selectedExercise,
-        'weight': _isBodyweightMode ? 0 : _selectedWeight, // Force 0 if bodyweight mode is on
+        'weight': _isBodyweightMode ? 0 : _selectedWeight, 
         'reps': _selectedReps,
         'timestamp': DateTime.now(),
       });
@@ -99,7 +99,6 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     _saveSetsToDevice();
   }
 
-  // --- GENERIC POPUP SCROLL WHEEL GENERATOR ---
   void _showNumericPicker({
     required String title,
     required int initialIndex,
@@ -169,7 +168,6 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     }).toList();
   }
 
-  // Refactored modular list tile display selector for metrics
   Widget _logMetricTile({
     required String label, 
     required String value, 
@@ -180,7 +178,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
       onTap: enabled ? onTap : null,
       borderRadius: BorderRadius.circular(10),
       child: Opacity(
-        opacity: enabled ? 1.0 : 0.35, // Grays out perfectly when disabled
+        opacity: enabled ? 1.0 : 0.35, 
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
           decoration: const BoxDecoration(
@@ -207,6 +205,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   @override
   Widget build(BuildContext context) {
     final filteredHistoryList = _todaysFilteredSets;
+    final activeExercises = _isBodyweightMode ? _bodyweightExercises : _weightedExercises;
 
     return Scaffold(
       backgroundColor: const Color(0xff1a1e24),
@@ -234,32 +233,65 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                 child: Column(
                   children: [
                     SizedBox(
-                      height: 55, // 1. Force a consistent height to prevent vertical shifting
-                      child: DropdownButtonFormField<String>(
-                        initialValue: _selectedExercise, // Ensure 'value' is used instead of 'initialValue'
-                        isExpanded: true, // 2. Forces the dropdown to take up the full width, preventing width jitter
-                        hint: Text(
-                          'Select Exercise',
-                          style: TextStyle(color: Colors.white.withAlpha(128), fontWeight: FontWeight.normal, fontSize: 18),
-                        ),
-                        dropdownColor: const Color(0xff353e4a),
-                        style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.normal),
-                        decoration: const InputDecoration(
-                          contentPadding: EdgeInsets.symmetric(horizontal: 5, vertical: 0), // Adjust padding
-                          enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.white38)),
-                          focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xff94a3b7))),
-                        ),
-                        items: (_isBodyweightMode ? _bodyweightExercises : _weightedExercises).map((String exercise) {
-                          return DropdownMenuItem<String>(
-                            value: exercise,
-                            child: Text(exercise, overflow: TextOverflow.ellipsis), // 3. Prevents long text from shifting UI
-                          );
-                        }).toList(),
-                        onChanged: (String? newValue) {
-                          setState(() {
-                            _selectedExercise = newValue;
-                          });
+                      height: 42, 
+                      child: ShaderMask(
+                        shaderCallback: (Rect bounds) {
+                          return const LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [
+                              Colors.transparent, // Smooth fade-in at the absolute left edge
+                              Colors.black,       // Fully visible active zone starts here
+                              Colors.black,       // Fully visible active zone ends here
+                              Colors.transparent, // Smooth fade-out at the absolute right edge
+                            ],
+                            stops: [0.0, 0.05, 0.95, 1.0], // Controls exactly where the fade transitions occur
+                          ).createShader(bounds);
                         },
+                        blendMode: BlendMode.dstIn, // Essential: tells Flutter to use the gradient as an alpha mask
+                        child: ListView.builder(
+                          scrollDirection: Axis.horizontal,
+                          // We add horizontal padding inside the list view so the first and last cards 
+                          // can be scrolled past the faded boundaries completely if needed.
+                          padding: const EdgeInsets.symmetric(horizontal: 8.0), 
+                          itemCount: activeExercises.length,
+                          itemBuilder: (context, index) {
+                            final currentExercise = activeExercises[index];
+                            final bool isSelected = _selectedExercise == currentExercise;
+
+                            return Padding(
+                              padding: const EdgeInsets.only(right: 8.0),
+                              child: ChoiceChip(
+                                label: Text(
+                                  currentExercise,
+                                  style: TextStyle(
+                                    color: isSelected ? Colors.black : Colors.white,
+                                    fontWeight: isSelected ? FontWeight.normal : FontWeight.normal,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                selected: isSelected,
+                                selectedColor: const Color.fromARGB(255, 148, 163, 183),
+                                backgroundColor: const Color(0xff4e5560),
+                                showCheckmark: false,
+                                side: BorderSide(
+                                  color: isSelected ? const Color.fromARGB(176, 184, 200, 221) : Colors.white12,
+                                  width: 1,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                onSelected: (bool selected) {
+                                  if (selected) {
+                                    setState(() {
+                                      _selectedExercise = currentExercise;
+                                    });
+                                  }
+                                },
+                              ),
+                            );
+                          },
+                        ),
                       ),
                     ),
 
@@ -272,10 +304,13 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                         Expanded(
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(12),
-                            child: Container(
-                              color: const Color(0xff94a3b7), 
+                            child: Container( 
                               height: 154, 
                               padding: const EdgeInsets.all(8.0),
+                              decoration: BoxDecoration(
+                                color: const Color(0xff94a3b7),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
                               child: Image.asset(
                                 _exerciseImages[_selectedExercise] ?? 'assets/images/default_placeholder.png',
                                 fit: BoxFit.contain,
@@ -298,16 +333,15 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.start,
                             children: [
-                              // Weight Selection Wheel Opener
                               _logMetricTile(
                                 label: 'Weight',
                                 value: _isBodyweightMode ? 'Body' : '$_selectedWeight kg',
-                                enabled: !_isBodyweightMode, // Freeze interactions when bodyweight mode is true
+                                enabled: !_isBodyweightMode, 
                                 onTap: () {
                                   _showNumericPicker(
                                     title: 'Select Weight',
                                     initialIndex: (_selectedWeight).clamp(0, 300),
-                                    itemCount: 301, // 0 kg up to 300 kg range
+                                    itemCount: 301, 
                                     valueMapping: (index) => index,
                                     unit: 'kg',
                                     onValueSelected: (val) => setState(() => _selectedWeight = val),
@@ -316,7 +350,6 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                               ),
                               const SizedBox(height: 6),
                               
-                              // Reps Selection Wheel Opener
                               _logMetricTile(
                                 label: 'Reps',
                                 value: '$_selectedReps reps',
@@ -324,7 +357,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                                   _showNumericPicker(
                                     title: 'Select Reps',
                                     initialIndex: _selectedReps - 1,
-                                    itemCount: 100, // 1 to 100 reps
+                                    itemCount: 100, 
                                     valueMapping: (index) => index + 1,
                                     unit: 'reps',
                                     onValueSelected: (val) => setState(() => _selectedReps = val),
@@ -350,7 +383,10 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                                       onChanged: (bool value) {
                                         setState(() {
                                           _isBodyweightMode = value;
-                                          _selectedExercise = null; 
+                                          // Auto-set tracking to first item of newly active list
+                                          _selectedExercise = value 
+                                              ? _bodyweightExercises.first 
+                                              : _weightedExercises.first; 
                                         });
                                       },
                                     ),
@@ -367,6 +403,10 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                                         minimumSize: const Size(0, 42), 
                                         elevation: 0,
                                         padding: const EdgeInsets.symmetric(horizontal: 4), 
+                                        side: const BorderSide(
+                                          color: Color.fromARGB(176, 184, 200, 221),
+                                          width: 1.5,
+                                        ),
                                         shape: RoundedRectangleBorder(
                                           borderRadius: BorderRadius.circular(12),
                                         ),
@@ -378,7 +418,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                                           SizedBox(width: 2),
                                           Text(
                                             'Set', 
-                                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                            style: TextStyle(fontWeight: FontWeight.normal, fontSize: 13),
                                           ),
                                         ],
                                       ),
@@ -397,17 +437,15 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
             ),
             const SizedBox(height: 16),
             
-            // 2. OUTPUT HISTORY HEADER
             const Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 SizedBox(width: 8),
-                Text('Today\'s Session History', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
+                Text('Today\'s Session History', style: TextStyle(fontSize: 18, fontWeight: FontWeight.normal, color: Colors.white)),
               ],
             ),
             const Divider(thickness: 1, endIndent: 5, indent: 5),
 
-            // 3. LOGGED SETS SCROLLING LIST
             Expanded(
               child: filteredHistoryList.isEmpty
                   ? const Center(child: Text('No sets logged yet. Get to work!'))
@@ -438,7 +476,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
 
                             final String subtitleText = weight == 0.0 
                                 ? '$reps reps' 
-                                : '${weight.toInt()} kg × $reps reps'; // Displays cleanly as int weight formatting in logs
+                                : '${weight.toInt()} kg × $reps reps'; 
 
                             return Padding(
                               padding: const EdgeInsets.symmetric(vertical: 4.0),
@@ -453,7 +491,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                                   ),
                                   title: Text(
                                     exerciseName, 
-                                    style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
+                                    style: const TextStyle(fontWeight: FontWeight.normal, color: Colors.white),
                                   ),
                                   subtitle: Text(
                                     subtitleText,

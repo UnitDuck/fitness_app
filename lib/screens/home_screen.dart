@@ -221,7 +221,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               children: [
                                 TextSpan(
                                   text: '$_daysSinceLastWorkout ',
-                                  style: const TextStyle(color: Colors.white, fontSize: 48, fontWeight: FontWeight.bold),
+                                  style: const TextStyle(color: Colors.white, fontSize: 48, fontWeight: FontWeight.normal),
                                 ),
                                 const TextSpan(
                                   text: 'days',
@@ -276,7 +276,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                           style: const TextStyle(
                                             color: Colors.white, 
                                             fontSize: 42, // Guaranteed to stay exactly this size
-                                            fontWeight: FontWeight.bold
+                                            fontWeight: FontWeight.normal
                                           ),
                                         ),
                                         const TextSpan(
@@ -320,11 +320,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       const Text(
                         'Body Mass Index (BMI)',
-                        style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.normal),
                       ),
                       Text(
                         bmiValue <= 0 ? '--' : bmiValue.toStringAsFixed(1),
-                        style: TextStyle(color: bmiColor, fontSize: 24, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: bmiColor, fontSize: 24, fontWeight: FontWeight.normal),
                       ),
                     ],
                   ),
@@ -354,8 +354,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           curve: Curves.easeOutBack,
                           alignment: Alignment(sliderAlignmentX, 0.0),
                           child: Container(
-                            height: 22,
-                            width: 22,
+                            height: 18,
+                            width: 18,
                             decoration: const BoxDecoration(
                               shape: BoxShape.circle,
                               color: Colors.white,
