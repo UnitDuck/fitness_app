@@ -29,6 +29,7 @@ class _StatsScreenState extends State<StatsScreen> {
     });
   }
 
+  // Helper method to build each individual timeframe button with unified design borders
   Widget _buildTimeframeButton(String label, int daysWindow) {
     final bool isActive = _selectedWindow == daysWindow;
     return Expanded(
@@ -42,15 +43,20 @@ class _StatsScreenState extends State<StatsScreen> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
-            color: isActive ? const Color(0xff94a3b7) : Colors.transparent,
+            color: isActive ? const Color(0xff94a3b7) : const Color(0xff4e5560),
             borderRadius: BorderRadius.circular(10),
+            // FIXED: Added adaptive borders for interactable buttons matching design logic
+            border: Border.all(
+              color: isActive ? const Color.fromARGB(176, 184, 200, 221) : Colors.white12, 
+              width: 1.5,
+            ),
           ),
           child: Center(
             child: Text(
               label,
               style: TextStyle(
-                color: isActive ? Colors.black : Colors.white60,
-                fontWeight: FontWeight.bold,
+                color: isActive ? Colors.black : Colors.white,
+                fontWeight: FontWeight.normal,
                 fontSize: 12,
               ),
             ),
@@ -107,16 +113,19 @@ class _StatsScreenState extends State<StatsScreen> {
 
                   // THE INTERACTIVE TIMEFRAME SELECTOR TRACK DOCK DECK ROW
                   Container(
-                    padding: const EdgeInsets.all(4),
+                    padding: const EdgeInsets.all(0),
                     decoration: BoxDecoration(
-                      color: const Color(0xff1a1e24),
+                      color: Colors.transparent,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
                       children: [
                         _buildTimeframeButton('1M', 30),
+                        const SizedBox(width: 10),
                         _buildTimeframeButton('3M', 90),
+                        const SizedBox(width: 10),
                         _buildTimeframeButton('6M', 180),
+                        const SizedBox(width: 10),
                         _buildTimeframeButton('ALL', 0),
                       ],
                     ),
