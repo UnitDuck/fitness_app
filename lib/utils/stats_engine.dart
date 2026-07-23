@@ -1,6 +1,20 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
+class ExerciseStats {
+  final String exerciseName;
+  final String maxWeight;
+  final String delta;
+  final bool isPositive;
+
+  ExerciseStats({
+    required this.exerciseName,
+    required this.maxWeight,
+    required this.delta,
+    required this.isPositive,
+  });
+}
+
 class StatsEngine {
   /// Loads all raw workout logs from local storage
   static Future<List<Map<String, dynamic>>> loadRawLogs() async {
@@ -13,7 +27,7 @@ class StatsEngine {
       return decoded.map((item) {
         return {
           'exercise': item['exercise'] as String,
-          'weight': (item['weight'] as num).toInt(),
+          'weight': (item['weight'] as num).toDouble(),
           'reps': (item['reps'] as num).toInt(),
           'timestamp': DateTime.parse(item['timestamp'] as String),
         };
@@ -24,7 +38,6 @@ class StatsEngine {
   }
 
   /// Appends a bodyweight entry to a historical timeline tracking array.
-  /// Call this inside your _saveBodyweight methods alongside your standard save!
   static Future<void> logBodyweightHistory(int weight) async {
     final prefs = await SharedPreferences.getInstance();
     final List<String> history = prefs.getStringList('bodyweight_history_log') ?? [];
@@ -68,7 +81,7 @@ class StatsEngine {
     double maxWeight = 0.0;
     for (var log in logs) {
       if (log['exercise'] == exercise) {
-        if (log['weight'] > maxWeight) {
+        if ((log['weight'] as double) > maxWeight) {
           maxWeight = log['weight'];
         }
       }
@@ -78,6 +91,7 @@ class StatsEngine {
 
   /// Computes the PR achieved *within* a specific historical window, and the delta growth 
   /// compared to the baseline period immediately *before* that window opened.
+  /// Works for both weighted exercises (evaluates weight) and bodyweight exercises (evaluates reps).
   static Map<String, dynamic> getPRDelta({
     required List<Map<String, dynamic>> logs,
     required String exercise,
@@ -86,44 +100,128 @@ class StatsEngine {
     final now = DateTime.now();
     final windowCutoff = now.subtract(Duration(days: daysWindow));
 
+    // Filter logs for this specific exercise and sort chronologically (oldest -> newest)
+    final exerciseLogs = logs
+        .where((log) => log['exercise'] == exercise)
+        .toList()
+      ..sort((a, b) => (a['timestamp'] as DateTime).compareTo(b['timestamp'] as DateTime));
+
+    if (exerciseLogs.isEmpty) {
+      return {'currentPR': 0.0, 'delta': 0.0, 'isBodyweight': false, 'isNew': true};
+    }
+
+    // Check if this exercise is bodyweight based on its first log entry
+    final bool isBodyweight = (exerciseLogs.first['weight'] as num).toDouble() == 0.0;
+
     double currentWindowPR = 0.0;
     double baselinePR = 0.0;
 
-    // Sort logs chronologically to handle timeline calculations safely
-    final sortedLogs = List<Map<String, dynamic>>.from(logs)
-      ..sort((a, b) => (a['timestamp'] as DateTime).compareTo(b['timestamp'] as DateTime));
+    final DateTime oldestLogDate = exerciseLogs.first['timestamp'] as DateTime;
+    final bool logsAreNewerThanWindow = daysWindow != 0 && oldestLogDate.isAfter(windowCutoff);
 
-    for (var log in sortedLogs) {
-      if (log['exercise'] != exercise) continue;
-
-      final DateTime logDate = log['timestamp'];
-      final double weight = log['weight'];
-
-      if (daysWindow == 0) {
-        // For All-Time view, compare latest logged PR with their very first tracked session entry
-        if (currentWindowPR == 0.0) {
-          baselinePR = weight; 
-        }
-        if (weight > currentWindowPR) currentWindowPR = weight;
+    // Extract performance metric (reps for bodyweight, weight for weighted)
+    double getMetric(Map<String, dynamic> log) {
+      if (isBodyweight) {
+        return (log['reps'] as num).toDouble();
       } else {
-        // Standard window logic (e.g., 1 Month)
+        return (log['weight'] as num).toDouble();
+      }
+    }
+
+    if (daysWindow == 0 || logsAreNewerThanWindow) {
+      baselinePR = getMetric(exerciseLogs.first);
+
+      for (var log in exerciseLogs) {
+        final double metric = getMetric(log);
+        if (metric > currentWindowPR) currentWindowPR = metric;
+      }
+    } else {
+      // Standard window calculation (user has history older than the cutoff date)
+      for (var log in exerciseLogs) {
+        final DateTime logDate = log['timestamp'] as DateTime;
+        final double metric = getMetric(log);
+
         if (logDate.isAfter(windowCutoff)) {
-          if (weight > currentWindowPR) currentWindowPR = weight;
+          if (metric > currentWindowPR) currentWindowPR = metric;
         } else {
-          if (weight > baselinePR) baselinePR = weight;
+          if (metric > baselinePR) baselinePR = metric;
         }
       }
     }
 
-    // Edge case handling: If no historical baseline exists, fallback to current window minimum or default 0
-    if (baselinePR == 0.0) baselinePR = currentWindowPR;
-    
+    if (currentWindowPR == 0.0) currentWindowPR = baselinePR;
+
     double delta = currentWindowPR - baselinePR;
 
     return {
       'currentPR': currentWindowPR,
       'delta': delta,
+      'isBodyweight': isBodyweight,
       'isNew': baselinePR == currentWindowPR && delta == 0,
     };
+  }
+
+  /// NEW METHOD: Generates list of ExerciseStats models for StatsScreen UI cards
+  /// Generates list of ExerciseStats models for StatsScreen UI cards
+  /// Generates list of ExerciseStats models sorted by most recently logged exercise first
+  static Future<List<ExerciseStats>> getExercisePerformance(int daysWindow) async {
+    final logs = await loadRawLogs();
+    if (logs.isEmpty) return [];
+
+    // Extract unique exercise names
+    final uniqueExercises = logs.map((l) => l['exercise'] as String).toSet();
+
+    // Map each exercise to its most recent logged timestamp
+    final Map<String, DateTime> latestTimestamps = {};
+    for (var log in logs) {
+      final String exercise = log['exercise'] as String;
+      final DateTime timestamp = log['timestamp'] as DateTime;
+      
+      if (!latestTimestamps.containsKey(exercise) || timestamp.isAfter(latestTimestamps[exercise]!)) {
+        latestTimestamps[exercise] = timestamp;
+      }
+    }
+
+    final List<ExerciseStats> results = [];
+
+    for (var exercise in uniqueExercises) {
+      final prData = getPRDelta(
+        logs: logs,
+        exercise: exercise,
+        daysWindow: daysWindow,
+      );
+
+      final double currentPR = prData['currentPR'] as double;
+      final double delta = prData['delta'] as double;
+      final bool isBodyweight = prData['isBodyweight'] as bool;
+
+      // Skip rendering exercises with no tracked data for this period
+      if (currentPR == 0.0 && daysWindow != 0) continue;
+
+      String maxWeightDisplay = isBodyweight
+          ? '${currentPR.toInt()} reps'
+          : '${currentPR.toInt()} kg';
+
+      String unit = isBodyweight ? 'reps' : 'kg';
+      String deltaDisplay = delta >= 0 
+          ? '+${delta.toInt()} $unit' 
+          : '${delta.toInt()} $unit';
+
+      results.add(ExerciseStats(
+        exerciseName: exercise,
+        maxWeight: maxWeightDisplay,
+        delta: deltaDisplay,
+        isPositive: delta >= 0,
+      ));
+    }
+
+    // SORT: Exercise with the newest logged set comes first!
+    results.sort((a, b) {
+      final timeA = latestTimestamps[a.exerciseName] ?? DateTime.fromMillisecondsSinceEpoch(0);
+      final timeB = latestTimestamps[b.exerciseName] ?? DateTime.fromMillisecondsSinceEpoch(0);
+      return timeB.compareTo(timeA); // Descending order
+    });
+
+    return results;
   }
 }
