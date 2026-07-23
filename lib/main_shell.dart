@@ -19,7 +19,7 @@ class _MainShellPageState extends State<MainShellPage> {
   final List<Widget> _pages = [
     const HomeScreen(),
     const WorkoutLogScreen(), // Your existing advanced logging widget code
-    const StatisticsScreen(),
+    const StatsScreen(),
     const ProfileScreen(),
   ];
 
