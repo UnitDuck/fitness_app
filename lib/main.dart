@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'main_shell.dart';
 
 void main() {
@@ -14,15 +13,15 @@ class GymTrackerApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Color(0xff1a1e24)),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xff1a1e24),
+        ),
         useMaterial3: true,
 
-        textTheme: GoogleFonts.interTextTheme(
-          Theme.of(context).textTheme.copyWith(
-            bodyLarge: const TextStyle(color: Colors.white),
-            bodyMedium: const TextStyle(color: Colors.white),
-            titleLarge: const TextStyle(color: Colors.white),
-          ),
+        textTheme: const TextTheme(
+          bodyLarge: TextStyle(color: Colors.white),
+          bodyMedium: TextStyle(color: Colors.white),
+          titleLarge: TextStyle(color: Colors.white),
         ),
       ),
       home: MainShellPage(),
